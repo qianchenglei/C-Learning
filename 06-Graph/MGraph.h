@@ -30,5 +30,7 @@ void CreateMGraph(MGraph *MG,const RowGraph *RG,int Directed);
 void PrintMGraph(const MGraph *MG);
 long MST_MGraph_Prim ( MGraph *MG,VertexType ExpStartVer);
 long MST_MGraph_Kruskal (MGraph *MG);
+void SSSP_MGraph_Dijkstra(const MGraph *MG,VertexType StartVer,int *DistOut,int *ParentOut);
+void APSP_MGraph_Floyd(const MGraph *MG,int *DistOut,int *PathOut);
 void DestroyMGraph(MGraph *MG);
 #endif //C_LEARNING_MGRAPH_H

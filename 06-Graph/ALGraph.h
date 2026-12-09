@@ -21,7 +21,7 @@ typedef struct VertexNode {
 typedef struct EdgeNode{
     VertexNode *ToVertex;
     struct EdgeNode *NextEdge;
-
+    int ActivityDuration;   /* 边权：AOE 里是活动持续时间；无权图填 0 */
 } EdgeNode;
 
 typedef struct ALGraph {
@@ -42,4 +42,5 @@ void PrintALGraph(ALGraph *ALG);
 void DFSTraverse(ALGraph *ALG, VisitFn Visit);
 void BFSTraverse(ALGraph *ALG, VisitFn Visit);
 bool TopoSort(ALGraph *ALG,int *Order);
+int CriticalPath(ALGraph *ALG);
 #endif //C_LEARNING_GRAPH_H

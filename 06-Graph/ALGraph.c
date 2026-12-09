@@ -21,11 +21,12 @@ static VertexNode *InitVertexNode(VertexType Data, int Id) {
     return Vertex;
 }
 
-static EdgeNode *InitEdgeNode(VertexNode *to) {
+static EdgeNode *InitEdgeNode(VertexNode *to, int ActivityDuration) {
     EdgeNode *Edge = (EdgeNode *) malloc(sizeof(EdgeNode));
     if (Edge == NULL) { return NULL; }
     Edge->ToVertex = to;
     Edge->NextEdge = NULL;
+    Edge->ActivityDuration = ActivityDuration;
     return Edge;
 }
 
@@ -79,12 +80,13 @@ void CreateALGraph(ALGraph *ALG, const RowGraph *Src, int Directed) {
     for (int i = 0; i < Src->EdgeNum; i++) {
         VertexNode *A = FlaxableIdx[Src->EFrom[i].U];
         VertexNode *B = FlaxableIdx[Src->EFrom[i].V];
+        int Duration = Src->EFrom[i].Weight;
 
-        EdgeNode *Edge_A = InitEdgeNode(B);
+        EdgeNode *Edge_A = InitEdgeNode(B, Duration);
         LinkOneToOther(A, Edge_A);
 
         if (Directed == 0) {
-            EdgeNode *Edge_B = InitEdgeNode(A);
+            EdgeNode *Edge_B = InitEdgeNode(A, Duration);
             LinkOneToOther(B, Edge_B);
         }
         ALG->EdgeNum++;
@@ -95,10 +97,10 @@ void InsertALGraphEdge(ALGraph *ALG, VertexNode *A, VertexNode *B) {
     for (EdgeNode *e = A->FirstEdge; e != NULL; e = e->NextEdge) {
         if (e->ToVertex == B) { return; }
     }
-    EdgeNode *A_Start = InitEdgeNode(B);
+    EdgeNode *A_Start = InitEdgeNode(B, 0);   /* 无权插入：时长记 0，AOE 请走 CreateALGraph */
     EdgeNode *B_Start=NULL;
     if (ALG->Directed==0) {
-        B_Start = InitEdgeNode(A);
+        B_Start = InitEdgeNode(A, 0);
     }
     if (A_Start == NULL ||(ALG->Directed==0 && B_Start == NULL)) {
         free(A_Start);
@@ -263,4 +265,88 @@ bool TopoSort(ALGraph *ALG, int *Order) {
     }
     free(InDegree);
     return Cut==ALG->VexNum;
+}
+
+int CriticalPath(ALGraph *ALG) {
+    //入口检查
+    if (ALG->Directed==0) return -1;
+    //MaxId
+    VertexNode *Tail = ALG->Head;
+    int MaxId = -1;
+    while (Tail->NextVertex != NULL) {
+        Tail = Tail->NextVertex;
+        if (MaxId < Tail->Id) { MaxId = Tail->Id; }
+    }
+    //初始化Order
+    int *Order = (int *)malloc((MaxId + 1) * sizeof(int));
+    if (Order == NULL) { return -1; }
+    memset(Order, 0, (MaxId + 1) * sizeof(int));
+    //最长时间
+    int TotelTime = 0;
+    // 空图 return 0
+    if (ALG->VexNum==0) return 0;
+    if (!TopoSort(ALG,Order))return -1;
+    //ID->图节点映射
+    VertexNode **NodeByOrderId = (VertexNode **)malloc((MaxId + 1) * sizeof(VertexNode *));
+    for (VertexNode *Cut = ALG->Head->NextVertex;Cut;Cut=Cut->NextVertex) {
+        NodeByOrderId[Cut->Id] =Cut;
+    }
+    //正序 Earliest
+    int *Earliest= (int *)malloc((MaxId + 1) * sizeof(int));
+    if (Earliest == NULL) { return -1; }
+    memset(Earliest,0,(MaxId + 1) * sizeof(int));
+    for (int Cut = 0;Cut<ALG->VexNum;Cut++) {
+        VertexNode *Cur = NodeByOrderId[Order[Cut]];
+        for (EdgeNode *Edge = Cur->FirstEdge;Edge;Edge=Edge->NextEdge) {
+            int TagID = Edge->ToVertex->Id;
+            int FinishThroughThisEdge = Earliest[Cur->Id]+Edge->ActivityDuration;
+            if (FinishThroughThisEdge > Earliest[TagID]) {
+                Earliest[TagID] = FinishThroughThisEdge;
+            }
+        }
+    }
+    for (int Cut=0;Cut<=MaxId;Cut++) {
+        if (Earliest[Cut]>TotelTime) {
+            TotelTime = Earliest[Cut];
+        }
+    }
+    //逆推 Latest
+    int *Latest= (int *)malloc((MaxId + 1) * sizeof(int));
+    if (Latest == NULL) { return -1; }
+    for (int i = 0; i <= MaxId; i++) { Latest[i] = TotelTime; }
+    for (int Cut = ALG->VexNum - 1; Cut >= 0; Cut--) {
+        VertexNode *Cur = NodeByOrderId[Order[Cut]];
+        for (EdgeNode *Edge = Cur->FirstEdge;Edge;Edge=Edge->NextEdge) {
+            int TagID = Edge->ToVertex->Id;
+            int LatestCanStart = Latest[TagID]-Edge->ActivityDuration;
+            if (LatestCanStart < Latest[Cur->Id]) {
+                Latest[Cur->Id] = LatestCanStart;
+            }
+        }
+    }
+
+    int *Path = (int *)malloc((MaxId + 1) * sizeof(int));
+    if (Path == NULL) { return -1; }
+    int PathLen = 0;
+
+    for (int Time = 0; Time <= TotelTime; Time++) {
+        for (int Id = 0; Id <= MaxId; Id++) {
+            if (Earliest[Id] == Latest[Id] && Earliest[Id] == Time) {
+                Path[PathLen++] = Id;
+            }
+        }
+    }
+
+    //打印
+    for (int i = 0; i < PathLen; i++) {
+        printf("%d", Path[i]);
+        if (i < PathLen - 1) { printf(" -> "); }
+    }
+    printf("\n");
+    free(Path);
+    free(Earliest);
+    free(Latest);
+    free(Order);
+    free(NodeByOrderId);
+    return TotelTime;
 }

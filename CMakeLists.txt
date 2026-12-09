@@ -115,6 +115,9 @@ set(GRAPH_SOURCES
     06-Graph/ai-tests/TestMGraph.c
     06-Graph/ai-tests/TestPrim.c
     06-Graph/ai-tests/TestKruskal.c
+    06-Graph/ai-tests/TestDijkstra.c
+    06-Graph/ai-tests/TestFloyd.c
+    06-Graph/ai-tests/TestAOE.c
     06-Graph/ai-tests/TestUnionFind.c
     06-Graph/ai-tests/TestHelper.c
         06-Graph/UnionFindDisjointSet.c
@@ -134,6 +137,9 @@ set(GRAPH_HEADERS
     06-Graph/ai-tests/TestMGraph.h
     06-Graph/ai-tests/TestPrim.h
     06-Graph/ai-tests/TestKruskal.h
+    06-Graph/ai-tests/TestDijkstra.h
+    06-Graph/ai-tests/TestFloyd.h
+    06-Graph/ai-tests/TestAOE.h
     06-Graph/ai-tests/TestUnionFind.h
     06-Graph/ai-tests/TestHelper.h
         06-Graph/UnionFindDisjointSet.h
