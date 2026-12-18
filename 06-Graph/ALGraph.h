@@ -11,11 +11,11 @@
 
 
 
-typedef struct VertexNode {
+typedef struct ChainDataNode {
     int        Id;
     VertexType VexData;
     struct EdgeNode *FirstEdge;
-    struct VertexNode  *NextVertex;
+    struct ChainDataNode  *NextVertex;
 }VertexNode;
 
 typedef struct EdgeNode{

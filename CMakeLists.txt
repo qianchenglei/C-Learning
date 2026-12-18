@@ -38,13 +38,17 @@ target_include_directories(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common)
 
 enable_testing()
 
-# ============ 01 C 语言基础 ============
+# ============================================================
+# 01 C 语言基础
+# ============================================================
 add_executable(01_ccc
     01-basics/ccc/main.c
     01-basics/ccc/shunxubiao.c
 )
 
-# ============ 02 线性表 ============
+# ============================================================
+# 02 线性表
+# ============================================================
 add_executable(02_single_linked_list
     02-linear/single-linked-list/main.c
     02-linear/single-linked-list/danlianbiao.c
@@ -56,7 +60,9 @@ add_executable(02_linked_list
     02-linear/linked-list/view.c
 )
 
-# ============ 03 栈、队列 ============
+# ============================================================
+# 03 栈、队列
+# ============================================================
 add_executable(03_stack_and_heap
     03-stack/stack-and-heap/StackAndHeap/StackAndHeap.c
     03-stack/stack-and-heap/StackAndHeap/Stack.c
@@ -65,7 +71,9 @@ add_executable(03_stack_and_heap
     03-stack/stack-and-heap/StackAndHeap/SingleLinkListStack.c
 )
 
-# ============ 04 串 ============
+# ============================================================
+# 04 串
+# ============================================================
 add_executable(04_kmp
     04-string/kmp/main.c
     04-string/kmp/KMP.c
@@ -76,7 +84,9 @@ add_executable(04_string_match
 )
 target_include_directories(04_string_match PRIVATE 04-string/string-match)
 
-# ============ 05 树 ============
+# ============================================================
+# 05 树
+# ============================================================
 add_executable(05_sq_bi_tree
     05-tree/sq-bi-tree/main.c
     05-tree/sq-bi-tree/SqBinaryTree.c
@@ -100,7 +110,9 @@ target_include_directories(05_linked_bi_tree PRIVATE common)
 #     05-tree/TreeAndForest/TreeAndForest.c
 # )
 
-# ============ 06 图 ============
+# ============================================================
+# 06 图
+# ============================================================
 # 源文件（.c 参与编译）
 set(GRAPH_SOURCES
     06-Graph/ALGraph.c
@@ -120,7 +132,6 @@ set(GRAPH_SOURCES
     06-Graph/ai-tests/TestAOE.c
     06-Graph/ai-tests/TestUnionFind.c
     06-Graph/ai-tests/TestHelper.c
-        06-Graph/UnionFindDisjointSet.c
 )
 
 # 头文件：不参与编译，只为了让 IDE 把它们收进工程视图
@@ -142,7 +153,6 @@ set(GRAPH_HEADERS
     06-Graph/ai-tests/TestAOE.h
     06-Graph/ai-tests/TestUnionFind.h
     06-Graph/ai-tests/TestHelper.h
-        06-Graph/UnionFindDisjointSet.h
 )
 
 add_executable(06_Graph ${GRAPH_SOURCES} ${GRAPH_HEADERS})
@@ -158,3 +168,14 @@ target_link_libraries(06_Graph PRIVATE common)
 
 # 06_Graph 是 assert 驱动，main() 跑完全部验收即代表通过
 add_test(NAME 06_Graph COMMAND 06_Graph)
+
+# ============================================================
+# 07 查找
+# ============================================================
+add_executable(07_Find
+    07-Find/Find.c
+    07-Find/Main.c
+    07-Find/Find.h
+)
+target_include_directories(07_Find PRIVATE 07-Find)
+add_test(NAME 07_Find COMMAND 07_Find)

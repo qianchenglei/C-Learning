@@ -5,7 +5,7 @@
 #include "DataType.h"
 #define MaxDataSize 50
 
-typedef struct DataUnit {
+typedef struct RawDataUnit {
     BaseDataUnit Data[MaxDataSize];
     int TopPrint;
 } Stack;
