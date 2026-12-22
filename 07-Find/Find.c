@@ -44,3 +44,43 @@ void InitRawData(const RawDataType *Values, int Count,RawDataUnit *TargetData,in
         }
     }
 }
+
+void SequentialSearch(const RawDataUnit *Table, RawDataType SearchKey) {
+    switch(Table->DataKind) {
+        case 0: {
+            bool Found = false;
+            for(int i=0;i<Table->DataLength;i++) {
+                if(Table->Data[i] == SearchKey) {
+                    printf("The prime key found at index %d\n",i);
+                    Found = true;
+                    break;
+                }
+            }
+            if(!Found) {
+                printf("The prime key not found at index");
+                break;
+            }
+            break;
+        }
+        case 1: {
+            bool Found = false;
+            ChainDataNode *Cursor = Table->ChainHead->Next;
+            for(int i=0;i<Table->DataLength;i++) {
+                if(Cursor->Data == SearchKey) {
+                    printf("The prime key found at index %d\n",i);
+                    Found = true;
+                    break;
+                }
+                Cursor = Cursor->Next;
+            }
+            if(!Found) {
+                printf("The prime key not found at index");
+                break;
+            }
+            break;
+        }
+        default: {
+            assert(0);
+        }
+    }
+}

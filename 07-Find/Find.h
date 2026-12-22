@@ -21,5 +21,6 @@ typedef struct FindData {
     int DataKind;//-1未定义 1 链式 0 数组
 }RawDataUnit;
 void InitRawData(const RawDataType *Values,int Count,RawDataUnit *TargetData,int DataKind);
+void SequentialSearch(const RawDataUnit *Table,RawDataType SearchKey);
 #endif //C_LEARNING_FIND_H
 
