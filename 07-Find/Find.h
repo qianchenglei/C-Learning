@@ -4,11 +4,13 @@
 
 #ifndef C_LEARNING_FIND_H
 #define C_LEARNING_FIND_H
-#include <stdio.h>
-#include <stdbool.h>
-#include <assert.h>
-#include <stdlib.h>
 #define MaxFindRawDataUnit 100
+typedef enum {
+    COMPARE_INVALID = -2,
+    COMPARE_LESS    = -1,
+    COMPARE_EQUAL   =  0,
+    COMPARE_GREATER =  1
+} CompareResult;
 typedef  int RawDataType;
 typedef struct ChainDataNode {
     RawDataType Data;
@@ -22,5 +24,5 @@ typedef struct FindData {
 }RawDataUnit;
 void InitRawData(const RawDataType *Values,int Count,RawDataUnit *TargetData,int DataKind);
 void SequentialSearch(const RawDataUnit *Table,RawDataType SearchKey);
+void Binary_Search(const RawDataUnit *Table,RawDataType SearchKey);
 #endif //C_LEARNING_FIND_H
-

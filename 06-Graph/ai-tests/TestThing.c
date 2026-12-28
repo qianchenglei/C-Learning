@@ -17,7 +17,7 @@ static VertexNode *TailVertex(ALGraph *ALG) {
 
 void SmokeTest(void) {
     VertexType V[4] = {1000, 2000, 3000, 4000};
-    Edge       E[4] = {{0,1},{0,2},{1,2},{2,3}};   /* 三角 + 尾巴 */
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,2,0},{2,3,0}};   /* 三角 + 尾巴 */
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;
@@ -72,7 +72,7 @@ void CrudSmokeTest(void) {
     setbuf(stdout, NULL);   /* 断言炸掉时也能看清跑到哪一组 */
 
     VertexType V[4] = {1000, 2000, 3000, 4000};
-    Edge       E[4] = {{0,1},{0,2},{1,2},{2,3}};
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,2,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;
@@ -173,7 +173,7 @@ static void BFSLayer(VertexNode **L, int n, bool *Visited, int MaxId, TestVisit 
 void BfsSmokeTest(void) {
     /* 故意选一条瘦长的图：层多、首批只有两个分叉，栈好看 */
     VertexType V[6] = {100, 200, 300, 400, 500, 600};
-    Edge       E[6] = {{0,1},{0,2},{1,3},{2,3},{3,4},{4,5}};
+    Edge       E[6] = {{0,1,0},{0,2,0},{1,3,0},{2,3,0},{3,4,0},{4,5,0}};
     RowGraph   src  = { V, E, 6, 6 };
 
     ALGraph ALG;
