@@ -39,7 +39,7 @@ void TopoDagTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[4] = {10, 20, 30, 40};
-    Edge       E[4] = {{0,1},{0,2},{1,3},{2,3}};
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,3,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;
@@ -68,7 +68,7 @@ void TopoMultiSourceTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[3] = {10, 20, 30};
-    Edge       E[2] = {{0,2},{1,2}};
+    Edge       E[2] = {{0,2,0},{1,2,0}};
     RowGraph   src  = { V, E, 3, 2 };
 
     ALGraph ALG;
@@ -92,7 +92,7 @@ void TopoChainTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[4] = {10, 20, 30, 40};
-    Edge       E[3] = {{0,1},{1,2},{2,3}};
+    Edge       E[3] = {{0,1,0},{1,2,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 3 };
 
     ALGraph ALG;
@@ -113,7 +113,7 @@ void TopoCycleTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[3] = {10, 20, 30};
-    Edge       E[3] = {{0,1},{1,2},{2,0}};
+    Edge       E[3] = {{0,1,0},{1,2,0},{2,0,0}};
     RowGraph   src  = { V, E, 3, 3 };
 
     ALGraph ALG;
@@ -136,7 +136,7 @@ void TopoReadOnlyTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[4] = {10, 20, 30, 40};
-    Edge       E[4] = {{0,1},{0,2},{1,3},{2,3}};
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,3,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;

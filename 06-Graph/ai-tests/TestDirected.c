@@ -17,7 +17,7 @@ void DirectedCreateTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[4] = {10, 20, 30, 40};
-    Edge       E[4] = {{0,1},{0,2},{1,3},{2,3}};
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,3,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;
@@ -63,7 +63,7 @@ void DirectedCrudTest(void) {
     setbuf(stdout, NULL);
 
     VertexType V[4] = {10, 20, 30, 40};
-    Edge       E[4] = {{0,1},{0,2},{1,3},{2,3}};
+    Edge       E[4] = {{0,1,0},{0,2,0},{1,3,0},{2,3,0}};
     RowGraph   src  = { V, E, 4, 4 };
 
     ALGraph ALG;
