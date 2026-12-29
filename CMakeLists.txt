@@ -178,4 +178,7 @@ add_executable(07_Find
     07-Find/Find.h
 )
 target_include_directories(07_Find PRIVATE 07-Find)
+if (NOT MSVC)
+    target_link_libraries(07_Find PRIVATE m)
+endif()
 add_test(NAME 07_Find COMMAND 07_Find)

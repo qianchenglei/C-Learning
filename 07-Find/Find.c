@@ -6,6 +6,9 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <math.h>
+
+static void BuildIndexTable(RawDataUnit *Table);
 
 // 更换元素类型时，在这里定义排序和查找共用的比较规则。
 static CompareResult Comparer(const RawDataType Left, const RawDataType Right) {
@@ -46,7 +49,6 @@ static void QuickSort(RawDataType *Data, const int Lower_Bound, const int Upper_
     QuickSort(Data, Lower_Bound, Right);
     QuickSort(Data, Left, Upper_Bound);
 }
-
 static bool BinarySearchRecursive(const RawDataUnit *Table, const RawDataType SearchKey, int Lower_Bound, int Upper_Bound, int *Result)
 {
     if (Lower_Bound > Upper_Bound) {return false;}
@@ -74,15 +76,21 @@ void InitRawData(const RawDataType *Values, const int Count, RawDataUnit *Target
     assert(TargetData != NULL);
     assert(Count >= 0 && Count <= MaxFindRawDataUnit);
     assert(!(Values == NULL && Count > 0));
+    TargetData->BlockSize = 0;
+    TargetData->BlockCount = 0;
     switch(DataKind) {
+        case 2:
         case 0: {
             TargetData->DataLength = 0;
             for(int i=0;i<Count;i++) {
                 TargetData->Data[i] = Values[i];
                 TargetData->DataLength++;
             }
-            TargetData->DataKind = 0;
-            QuickSort(TargetData->Data, 0, TargetData->DataLength - 1);
+            TargetData->DataKind = DataKind;
+            if (DataKind == 0) {
+                QuickSort(TargetData->Data, 0, TargetData->DataLength - 1);
+            }
+            BuildIndexTable(TargetData);
             break;
         }
         case 1: {
@@ -104,25 +112,30 @@ void InitRawData(const RawDataType *Values, const int Count, RawDataUnit *Target
             break;
         }
         default: {
-            assert(0);   /* 传了 -1 或者 2 这种非法 DataKind */
+            assert(0);   /* 非法 DataKind */
         }
     }
 }
 
+// 返回相对于 Data 的下标，未找到时返回 -1。
+static int SequentialSearchTool(const RawDataType *Data, const int Length, const RawDataType SearchKey) {
+    for (int i = 0; i < Length; i++) {
+        if (Comparer(Data[i], SearchKey) == COMPARE_EQUAL) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void SequentialSearch(const RawDataUnit *Table, const RawDataType SearchKey) {
     switch(Table->DataKind) {
+        case 2:
         case 0: {
-            bool Found = false;
-            for(int i=0;i<Table->DataLength;i++) {
-                if(Comparer(Table->Data[i], SearchKey) == COMPARE_EQUAL) {
-                    printf("The prime key found at index %d\n",i);
-                    Found = true;
-                    break;
-                }
-            }
-            if(!Found) {
-                printf("The prime key not found at index");
-                break;
+            const int Index = SequentialSearchTool(Table->Data, Table->DataLength, SearchKey);
+            if (Index >= 0) {
+                printf("The prime key found at index %d\n", Index);
+            } else {
+                printf("The prime key not found\n");
             }
             break;
         }
@@ -166,5 +179,116 @@ void Binary_Search(const RawDataUnit *Table, const RawDataType SearchKey) {
         }
         default:
             break;
+    }
+}
+
+void BlockSearch(const RawDataUnit *Table, RawDataType SearchKey) {
+    if (Table == NULL) {
+        return;
+    }
+    switch (Table->DataKind) {
+        case 2:
+        case 0: {
+            for (int i=0;i<Table->BlockCount;i++) {
+                const IndexUnit *Block = &Table->IndexTable[i];
+                const CompareResult Order = Comparer(SearchKey, Table->Data[Block->MaxKeyIndex]);
+                if (Order == COMPARE_EQUAL) {
+                    printf("The data found in block %d at index %d\n", i + 1, Block->MaxKeyIndex);
+                    return;
+                }
+                if (Order == COMPARE_LESS) {
+                    const int Length = Block->EndIndex - Block->StartIndex + 1;
+                    const int Offset = SequentialSearchTool(Table->Data + Block->StartIndex, Length, SearchKey);
+                    if (Offset >= 0) {
+                        printf("The data found in block %d at index %d\n", i + 1, Block->StartIndex + Offset);
+                        return;
+                    }
+                    break;
+                }
+            }
+            printf("The data not found\n");
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+// ================= 分块建表辅助代码（可独立重写） =================
+// 入口为 BuildIndexTable。只重排 Table->Data，不改传入的原数组。
+// 块间有序，块内不要求有序。相同关键字可以跨块。
+
+static void SwapData(RawDataType *Left, RawDataType *Right) {
+    const RawDataType Temp = *Left;
+    *Left = *Right;
+    *Right = Temp;
+}
+
+// 三路快速选择：只继续处理目标下标所在的一侧。
+static void QuickSelect(RawDataType *Data, int Left, int Right, const int Target) {
+    while (Left < Right) {
+        const RawDataType Pivot = Data[Left + (Right - Left) / 2];
+        int Less = Left, Greater = Right, i = Left;
+        while (i <= Greater) {
+            const CompareResult Order = Comparer(Data[i], Pivot);
+            if (Order == COMPARE_LESS) {
+                SwapData(&Data[Less++], &Data[i++]);
+            } else if (Order == COMPARE_GREATER) {
+                SwapData(&Data[i], &Data[Greater--]);
+            } else {
+                assert(Order == COMPARE_EQUAL);
+                i++;
+            }
+        }
+        if (Target < Less) {
+            Right = Less - 1;
+        } else if (Target > Greater) {
+            Left = Greater + 1;
+        } else {
+            return;
+        }
+    }
+}
+
+// 先划出中间的块边界，两侧分别处理，递归到单块就停止。
+static void DivideBlocks(RawDataUnit *Table, const int First, const int Last) {
+    if (First >= Last) {
+        return;
+    }
+    const int Middle = First + (Last - First) / 2;
+    const IndexUnit *Index = Table->IndexTable;
+    QuickSelect(Table->Data, Index[First].StartIndex, Index[Last].EndIndex,
+                Index[Middle].EndIndex);
+    DivideBlocks(Table, First, Middle);
+    DivideBlocks(Table, Middle + 1, Last);
+}
+
+static void BuildIndexTable(RawDataUnit *Table) {
+    if (Table->DataLength == 0) {
+        return;
+    }
+    Table->BlockSize = (int)ceil(sqrt(Table->DataLength));
+    Table->BlockCount = (int)ceil((double)Table->DataLength / Table->BlockSize);
+    for (int i = 0; i < Table->BlockCount; i++) {
+        IndexUnit *Block = &Table->IndexTable[i];
+        Block->StartIndex = i * Table->BlockSize;
+        Block->EndIndex = Block->StartIndex + Table->BlockSize - 1;
+        if (Block->EndIndex >= Table->DataLength) {
+            Block->EndIndex = Table->DataLength - 1;
+        }
+    }
+    if (Table->DataKind == 2) {
+        DivideBlocks(Table, 0, Table->BlockCount - 1);
+    }
+    for (int i = 0; i < Table->BlockCount; i++) {
+        IndexUnit *Block = &Table->IndexTable[i];
+        Block->MaxKeyIndex = Block->EndIndex;
+        if (Table->DataKind == 2) {
+            for (int j = Block->StartIndex; j < Block->EndIndex; j++) {
+                if (Comparer(Table->Data[j], Table->Data[Block->MaxKeyIndex]) == COMPARE_GREATER) {
+                    Block->MaxKeyIndex = j;
+                }
+            }
+        }
     }
 }
