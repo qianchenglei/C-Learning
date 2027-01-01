@@ -38,4 +38,5 @@ void InitRawData(const RawDataType *Values,int Count,RawDataUnit *TargetData,int
 void SequentialSearch(const RawDataUnit *Table,RawDataType SearchKey);
 void Binary_Search(const RawDataUnit *Table,RawDataType SearchKey);
 void BlockSearch(const RawDataUnit *Table,RawDataType SearchKey);
+void HashSearch(const RawDataUnit *Table,RawDataType SearchKey);
 #endif //C_LEARNING_FIND_H

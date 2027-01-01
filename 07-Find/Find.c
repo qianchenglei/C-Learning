@@ -7,9 +7,15 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 static void BuildIndexTable(RawDataUnit *Table);
 
+static int HashFunction(RawDataType Key, int TableSize) {
+    if (TableSize <= 0) {return -1;}
+    const int Hash = Key % TableSize;
+    return Hash < 0 ? Hash + TableSize : Hash;
+}
 // 更换元素类型时，在这里定义排序和查找共用的比较规则。
 static CompareResult Comparer(const RawDataType Left, const RawDataType Right) {
     if (Left == Right) {
@@ -211,6 +217,50 @@ void BlockSearch(const RawDataUnit *Table, RawDataType SearchKey) {
         }
         default:
             break;
+    }
+}
+
+void HashSearch(const RawDataUnit *Table, RawDataType SearchKey) {
+    if (Table == NULL || Table->DataLength <= 0) {
+        return;
+    }
+    switch (Table->DataKind) {
+        case 0: {
+            const int TableSize = Table->DataLength;
+            ChainDataNode *HashCache[TableSize];
+            for (int i = 0; i < TableSize; i++) {
+                HashCache[i] = NULL;
+            }
+
+            // 每个元素对应一个节点，整批申请，统一释放。
+            ChainDataNode *Nodes = malloc(TableSize * sizeof *Nodes);
+            if (Nodes == NULL) {
+                printf("Hash table could not be created\n");
+                return;
+            }
+            for (int i = 0; i < Table->DataLength; i++) {
+                const int Index = HashFunction(Table->Data[i], TableSize);
+                Nodes[i].Data = Table->Data[i];
+                Nodes[i].Next = HashCache[Index];
+                HashCache[Index] = &Nodes[i];
+            }
+
+            const int SearchKeyHash = HashFunction(SearchKey, TableSize);
+            ChainDataNode *Cursor = HashCache[SearchKeyHash];
+            int Pos = 0;
+            while (Cursor && Comparer(Cursor->Data, SearchKey) != COMPARE_EQUAL) {
+                Cursor = Cursor->Next;
+                Pos++;
+            }
+            if (Cursor) {
+                printf("The hash found at index %d Position %d\n",
+                       SearchKeyHash, Pos);
+            } else {
+                printf("The hash not found\n");
+            }
+            free(Nodes);
+            break;
+        }
     }
 }
 
